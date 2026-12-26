@@ -1,7 +1,6 @@
 import "./global.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import { FloatingNav } from "@/components/ui/floating-nav";
-import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { MonochromeHook } from "@/hooks/MonochromeHook";
 import { Analytics } from "@vercel/analytics/next";
 import { Metadata } from "next";
@@ -67,7 +66,6 @@ export default function RootLayout({
     <html lang="en" className="bg-black scroll-smooth">
       <body className="antialiased selection:bg-accent selection:text-black">
         <MonochromeHook />
-        <ScrollProgress />
         {/* FloatingNav is moved outside of SmoothScroll to prevent jitter */}
         <FloatingNav />
         <SmoothScroll>

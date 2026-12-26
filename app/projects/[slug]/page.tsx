@@ -1,6 +1,5 @@
 "use client";
 import React, { use, memo } from "react";
-import { motion } from "framer-motion";
 import { projects } from "@/data/projects";
 import { notFound } from "next/navigation";
 import SectionHolder from "@/components/ui/section-holder";
@@ -8,97 +7,76 @@ import { Github, Globe, Calendar, Cpu, ArrowLeft, ArrowUpRight, Info, FileBarCha
 import Link from "next/link";
 import { ProjectMedia } from "@/components/ui/project-media";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
-
+/**
+ * ProjectPage: A sticky-scroll layout for deep-diving into technical products.
+ * Uses React.use() to unwrap Next.js 15 params.
+ */
 function ProjectPageComponent({ params }: { params: Promise<{ slug: string }> }) {
+  // 1. Unwrap the params promise to avoid 404/flickering issues
   const { slug } = use(params);
+  
+  // 2. Find project from the centralized data store
   const project = projects.find((p) => p.slug === slug);
 
+  // 3. Early return if the project doesn't exist
   if (!project) notFound();
 
+  // 4. Split title: First word is standard, following words are wrapped in a span
   const titleParts = project.title.split(" ");
   const mainTitle = titleParts[0];
   const spanTitle = titleParts.length > 1 ? titleParts.slice(1).join(" ") : "";
 
   return (
-    <main className="relative min-h-screen bg-background overflow-x-clip">
-      {/* Subtle top ambient aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[640px] h-[300px] rounded-full bg-accent/[0.05] blur-[120px]"
-      />
-
+    <main className="min-h-screen bg-background">
       <SectionHolder>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
+          
           {/* LEFT SIDE: Sticky Header + Media */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: EASE }}
-            className="lg:sticky lg:top-24 flex flex-col gap-10"
-          >
+          <div className="lg:sticky lg:top-24 flex flex-col gap-10">
             <header className="flex flex-col items-start text-left">
-              <Link
-                href="/#projects"
+              {/* Back Navigation */}
+              <Link 
+                href="/#projects" 
                 className="flex items-center gap-2 tech-label !opacity-100 hover:text-accent transition-colors group mb-8"
               >
                 <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
                 <span>Back to Projects</span>
               </Link>
 
+              {/* Dynamic Section Title */}
               <h1 className="section-title !justify-start !text-left !mb-0 !max-w-none !mx-0">
                 {mainTitle} {spanTitle && <span>{spanTitle}</span>}
               </h1>
-
+              
+              {/* Project Description */}
               <div className="mt-6 max-w-lg">
-                <p className="sub-description text-left">{project.description}</p>
+                <p className="sub-description text-left">
+                  {project.description}
+                </p>
               </div>
             </header>
 
-            <ProjectMedia
-              title={project.title}
-              image={project.image}
+            {/* Project Media: Handles 1080x1920 laptop screenshots or 
+               the dynamic HUD blueprint fallback.
+            */}
+            <ProjectMedia 
+              title={project.title} 
+              image={project.image} 
               timeline={project.timeline}
               slug={project.slug}
             />
-          </motion.div>
+          </div>
 
           {/* RIGHT SIDE: Scrollable Technical Dossier */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.12, ease: EASE }}
-            className="flex flex-col gap-6 pt-0 lg:pt-16"
-          >
-            {/* 0. Key Metrics Bento */}
-            {project.metrics && project.metrics.length > 0 && (
-              <div className="grid grid-cols-3 gap-3">
-                {project.metrics.map((metric, idx) => (
-                  <motion.div
-                    key={metric.label}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.55, delay: 0.16 + idx * 0.06, ease: EASE }}
-                    className="glass-capsule !rounded-[20px] p-4 md:p-5 text-center border-white/10"
-                  >
-                    <p className="font-sans font-bold text-xl md:text-2xl text-accent tracking-tight tabular-nums">
-                      {metric.value}
-                    </p>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted mt-1.5">
-                      {metric.label}
-                    </p>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-
+          <div className="flex flex-col gap-6 pt-0 lg:pt-16">
+            
             {/* 1. Action Links: Impact Report, Live Demo & Source Code */}
             {(project?.reportLink || project?.liveLink || project?.github) && (
               <div className="flex flex-col md:flex-row gap-3">
                 {project?.reportLink && (
-                  <a
-                    href={project.reportLink}
-                    target="_blank"
+                  <a 
+                    href={project.reportLink} 
+                    target="_blank" 
                     rel="noopener noreferrer"
                     className="flex-1 glass-capsule !rounded-[20px] p-4 flex items-center justify-between group bg-accent/10 border-accent/40 hover:bg-accent/15 hover:border-accent shadow-neon transition-all"
                   >
@@ -107,25 +85,20 @@ function ProjectPageComponent({ params }: { params: Promise<{ slug: string }> })
                         <FileBarChart size={18} />
                       </div>
                       <div>
-                        <p className="tech-label !opacity-100 text-accent text-[9px] uppercase">
-                          Engineering Report
-                        </p>
+                        <p className="tech-label !opacity-100 text-accent text-[9px] uppercase">Engineering Report</p>
                         <p className="text-sm font-bold text-white tracking-tight">
                           {project.reportLabel || "View Q3–Q4 Impact Report"}
                         </p>
                       </div>
                     </div>
-                    <ArrowUpRight
-                      size={18}
-                      className="text-accent group-hover:rotate-45 transition-all flex-shrink-0"
-                    />
+                    <ArrowUpRight size={18} className="text-accent group-hover:rotate-45 transition-all flex-shrink-0" />
                   </a>
                 )}
 
                 {project?.liveLink && (
-                  <a
-                    href={project.liveLink}
-                    target="_blank"
+                  <a 
+                    href={project.liveLink} 
+                    target="_blank" 
                     rel="noopener noreferrer"
                     className="flex-1 glass-capsule !rounded-[20px] p-4 flex items-center justify-between group hover:border-accent transition-all"
                   >
@@ -138,17 +111,14 @@ function ProjectPageComponent({ params }: { params: Promise<{ slug: string }> })
                         <p className="text-sm font-bold text-white uppercase tracking-tight">Live Demo</p>
                       </div>
                     </div>
-                    <ArrowUpRight
-                      size={16}
-                      className="text-zinc-800 group-hover:text-accent group-hover:rotate-45 transition-all"
-                    />
+                    <ArrowUpRight size={16} className="text-zinc-800 group-hover:text-accent group-hover:rotate-45 transition-all" />
                   </a>
                 )}
-
+                
                 {project?.github && (
-                  <a
-                    href={project.github}
-                    target="_blank"
+                  <a 
+                    href={project.github} 
+                    target="_blank" 
                     rel="noopener noreferrer"
                     className="flex-1 glass-capsule !rounded-[20px] p-4 flex items-center justify-between group hover:border-accent transition-all"
                   >
@@ -161,10 +131,7 @@ function ProjectPageComponent({ params }: { params: Promise<{ slug: string }> })
                         <p className="text-sm font-bold text-white uppercase tracking-tight">GitHub</p>
                       </div>
                     </div>
-                    <ArrowUpRight
-                      size={16}
-                      className="text-zinc-800 group-hover:text-accent group-hover:rotate-45 transition-all"
-                    />
+                    <ArrowUpRight size={16} className="text-zinc-800 group-hover:text-accent group-hover:rotate-45 transition-all" />
                   </a>
                 )}
               </div>
@@ -189,9 +156,9 @@ function ProjectPageComponent({ params }: { params: Promise<{ slug: string }> })
               </div>
               <div className="flex flex-wrap gap-2">
                 {project.tools.map((tool) => (
-                  <span
-                    key={tool}
-                    className="px-3 py-1.5 text-[10px] uppercase tracking-widest border border-white/10 rounded-full bg-white/5 text-zinc-300 hover:border-accent/40 hover:text-accent transition-colors"
+                  <span 
+                    key={tool} 
+                    className="px-3 py-1.5 text-[10px] uppercase tracking-widest border border-white/10 rounded-full bg-white/5 text-zinc-400 hover:border-accent/30 transition-colors"
                   >
                     {tool}
                   </span>
@@ -211,7 +178,7 @@ function ProjectPageComponent({ params }: { params: Promise<{ slug: string }> })
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </SectionHolder>
     </main>
@@ -219,6 +186,7 @@ function ProjectPageComponent({ params }: { params: Promise<{ slug: string }> })
 }
 
 const ProjectPage = memo(ProjectPageComponent);
+
 ProjectPage.displayName = "ProjectPage";
 
 export default ProjectPage;
