@@ -22,7 +22,7 @@ const ProjectGrid = () => {
         
         <div className="mx-auto px-4 max-w-2xl">
         <p className="sub-description mt-4 mx-auto px-4 max-w-2xl">
-        Architecting highly reliable data infrastructure to solve complex backend bottlenecks and scale enterprise platforms.
+        Production products, financial platforms, and core data pipelines shipped across FinTech and AI startups.
         </p>
         </div>
       </div>
